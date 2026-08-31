@@ -1,0 +1,143 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moldrivo — Admin Dashboard</title>
+  <link rel="stylesheet" href="CSS/style.css" />
+  <style>
+    :root {
+      --bg: #0A0A0A; --bg-2: #111827; --surface: #161B22; --border: rgba(255,255,255,0.08);
+      --text: #E6EAF2; --text-dim: #9AA4B2; --primary: #2E8BFF; --accent: #A7FF3C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif; padding: 40px 20px;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    .brand { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 14px;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 24px; }
+    .panel h2 { margin: 0 0 4px; font-size: 17px; }
+    .panel .count { color: var(--text-dim); font-size: 13px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--text-dim); font-weight: 600; text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em; }
+    td.msg { max-width: 320px; white-space: pre-wrap; word-break: break-word; color: var(--text-dim); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .del { background: transparent; border: 1px solid var(--border); color: #ff6b6b; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12px; }
+    .del:hover { background: rgba(255,107,107,0.12); }
+    .empty { text-align: center; color: var(--text-dim); padding: 26px; }
+    .actions { white-space: nowrap; }
+
+    /* login */
+    #login-view { min-height: 70vh; display: flex; align-items: center; justify-content: center; }
+    .login-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 34px; width: 360px; max-width: 100%; }
+    .login-card h1 { margin: 0 0 6px; font-size: 20px; }
+    .login-card p { margin: 0 0 22px; color: var(--text-dim); font-size: 13px; }
+    .login-card label { display: block; font-size: 12px; color: var(--text-dim); margin: 14px 0 6px; }
+    .login-card input {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-2); color: var(--text); font-size: 14px;
+    }
+    .login-card input:focus { outline: none; border-color: var(--primary); }
+    #login-error { color: #ff6b6b; font-size: 13px; margin-top: 14px; min-height: 16px; }
+    #dash-view { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- LOGIN -->
+    <div id="login-view">
+      <form class="login-card" id="login-form">
+        <h1>Moldrivo Admin</h1>
+        <p>Sign in to view leads &amp; subscribers.</p>
+        <label for="username">Username</label>
+        <input id="username" type="text" autocomplete="username" required />
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required />
+        <button class="btn primary" type="submit" style="width:100%;margin-top:22px;">Sign In</button>
+        <div id="login-error"></div>
+      </form>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dash-view">
+      <div class="topbar">
+        <div class="brand">Moldrivo <span>Admin</span></div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <label style="font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="show-archived" style="accent-color:var(--primary);" />
+            Show archived
+          </label>
+          <button class="btn" id="refresh-btn">Refresh</button>
+          <button class="btn" id="logout-btn">Logout</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Leads</h2>
+        <div class="count"><span id="leads-count">0</span> total</div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Company</th><th>Budget</th><th>Service</th><th>Message</th><th></th></tr>
+            </thead>
+            <tbody id="leads-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Newsletter Subscribers</h2>
+        <div class="count"><span id="subs-count">0</span> total</div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Email</th><th>Source</th><th></th></tr>
+            </thead>
+            <tbody id="subs-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Meeting Bookings</h2>
+        <div class="count"><span id="meet-count">0</span> total</div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Date</th><th>Time</th><th>Notes</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="meet-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Admin Activity</h2>
+        <div class="count">Audit log</div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Action</th><th>Detail</th><th>Time</th></tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="JS/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+node_modules/
+.env
+npm-debug.log*
+.DS_Store
+data/
+.vercel
+client/dist/
+backup-frontend/
+*.log
+_server-test*.js
+_modeltest*.js
+auth
+auth-wal
+*.png
+*.jpg
+*.jpeg
+*.webp
